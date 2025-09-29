@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Camera, ScanFace, UserCheck, AlertCircle, Play, Square } from "lucide-react";
 import faceRecognitionIcon from "@/assets/face-recognition-icon.jpg";
 import { useRef } from 'react';
+import serverAddress from "@/lib/address";
 
 const TrainData = () => {
   const [isScanning, setIsScanning] = useState(false);
@@ -26,7 +27,15 @@ const TrainData = () => {
   };
 
   const videoStream = async () => {
-    pcref.current = new RTCPeerConnection();
+    pcref.current = new RTCPeerConnection(
+      {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" }
+        ]
+      }
+    );
 
     //show local camera
     try {
@@ -47,7 +56,7 @@ const TrainData = () => {
       await pcref.current.setLocalDescription(offer);
 
       // send to python backend
-      const response = await fetch('http://localhost:8081/offer', {
+      const response = await fetch(`${serverAddress}offer`, {
         method: 'POST',
         body: JSON.stringify({ sdp: offer.sdp, type: offer.type, studentInfo: studentInfo }),
         headers: { 'Content-Type': 'application/json' }
@@ -106,7 +115,7 @@ const TrainData = () => {
   }, [isRunning, counter]);
 
   const traindatafn = async () => {
-    fetch("http://localhost:8081/traindata", {
+    fetch(`${serverAddress}traindata`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "traindata" })

@@ -27,7 +27,7 @@ const Navigation = ({ activeSection, onSectionChange }: NavigationProps) => {
     { id: "dashboard", label: "Dashboard", icon: Calendar },
     { id: "students", label: "Student Details", icon: Users },
     { id: "face-recognition", label: "Face Recognition", icon: ScanFace },
-    { id: "attendance", label: "Attendance", icon: Calendar },
+    { id: "attendance", label: "Report Generated", icon: Calendar },
     { id: "train-data", label: "Train Data", icon: Database },
     { id: "photos", label: "Photos", icon: Images },
     { id: "chatbot", label: "Help Chat", icon: MessageCircle },

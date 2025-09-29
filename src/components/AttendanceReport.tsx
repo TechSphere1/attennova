@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Download, FileText, Search, Filter } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import serverAddress from "@/lib/address";
 
 const AttendanceReport = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,7 +35,7 @@ const AttendanceReport = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await fetch("http://localhost:5000/download");
+      const response = await fetch(`${serverAddress}report`);
       const data = await response.text();
       const rows = data.trim().split('\n'); // Split into rows
       const headers = rows[0].split(',');  // Extract headers

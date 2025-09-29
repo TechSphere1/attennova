@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Camera, ScanFace, UserCheck, AlertCircle, Play, Square } from "lucide-react";
 import faceRecognitionIcon from "@/assets/face-recognition-icon.jpg";
+import serverAddress from "@/lib/address";
 
 const FaceRecognition = () => {
   const [isScanning, setIsScanning] = useState(false);
@@ -58,7 +59,13 @@ const FaceRecognition = () => {
   };
 
   const videoStream = async () => {
-    pcref.current = new RTCPeerConnection();
+    pcref.current = new RTCPeerConnection({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" }
+        ]
+      });
 
     //show local camera
     try {
@@ -79,7 +86,7 @@ const FaceRecognition = () => {
       await pcref.current.setLocalDescription(offer);
 
       // send to python backend
-      const response = await fetch('http://localhost:8081/recognition', {
+      const response = await fetch(`${serverAddress}recognition`, {
         method: 'POST',
         body: JSON.stringify({ sdp: offer.sdp, type: offer.type }),
         headers: { 'Content-Type': 'application/json' }
