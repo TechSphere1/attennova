@@ -14,29 +14,29 @@ const StudentDetails = () => {
   const students = [
     {
       id: "001",
-      name: "John Smith",
+      name: "Ashish Kumar",
       rollNo: "CSE2021001",
       semester: "7th",
       department: "Computer Science",
-      email: "john.smith@university.edu",
+      email: "ashish.kumar@university.edu",
       status: "Active"
     },
     {
       id: "002",
-      name: "Emily Davis",
+      name: "Shivam Raj",
       rollNo: "ECE2021002", 
       semester: "6th",
       department: "Electronics & Communication",
-      email: "emily.davis@university.edu",
+      email: "shivam.raj@university.edu",
       status: "Active"
     },
     {
       id: "003",
-      name: "Michael Brown",
+      name: "Kapoor Chand",
       rollNo: "IT2021003",
       semester: "5th",
       department: "Information Technology",
-      email: "michael.brown@university.edu",
+      email: "kapoor.chand@university.edu",
       status: "Active"
     },
   ];

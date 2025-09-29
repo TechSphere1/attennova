@@ -36,10 +36,10 @@ const Dashboard = () => {
   ];
 
   const recentActivity = [
-    { student: "John Smith", time: "09:15 AM", status: "Present", dept: "CSE" },
-    { student: "Emily Davis", time: "09:12 AM", status: "Present", dept: "ECE" },
-    { student: "Michael Brown", time: "09:08 AM", status: "Present", dept: "IT" },
-    { student: "Sarah Wilson", time: "09:05 AM", status: "Present", dept: "CSE" },
+    { student: "Ashish kumar", time: "09:15 AM", status: "Present", dept: "CSE" },
+    { student: "Shivam raj", time: "09:12 AM", status: "Present", dept: "ECE" },
+    { student: "Kapoor chand", time: "09:08 AM", status: "Present", dept: "IT" },
+    { student: "Arpit bala", time: "09:05 AM", status: "Present", dept: "CSE" },
   ];
 
   return (

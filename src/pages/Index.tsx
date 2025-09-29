@@ -6,6 +6,7 @@ import FaceRecognition from "@/components/FaceRecognition";
 import AttendanceReport from "@/components/AttendanceReport";
 import Chatbot from "@/components/Chatbot";
 import TrainData from "@/components/TrainData";
+import Developers from "@/components/Developers";
 
 const Index = () => {
   const [activeSection, setActiveSection] = useState("dashboard");
@@ -27,9 +28,7 @@ const Index = () => {
       case "chatbot":
         return <Chatbot />;
       case "developer":
-        return <div className="text-center py-12"><h2 className="text-2xl font-bold">Developer Information</h2><p className="text-muted-foreground">Coming soon...</p></div>;
-      case "downloads":
-        return <div className="text-center py-12"><h2 className="text-2xl font-bold">Downloads Center</h2><p className="text-muted-foreground">Coming soon...</p></div>;
+        return <Developers />;
       default:
         return <Dashboard />;
     }

@@ -32,7 +32,6 @@ const Navigation = ({ activeSection, onSectionChange }: NavigationProps) => {
     { id: "photos", label: "Photos", icon: Images },
     { id: "chatbot", label: "Help Chat", icon: MessageCircle },
     { id: "developer", label: "Developer Info", icon: User },
-    { id: "downloads", label: "Downloads", icon: Download },
   ];
 
   return (
