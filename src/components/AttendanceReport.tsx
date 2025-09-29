@@ -35,7 +35,7 @@ const AttendanceReport = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await fetch(`${serverAddress}report`);
+      const response = await fetch(`${serverAddress}report`, { method: 'GET', headers: { 'ngrok-skip-browser-warning': 'json' } });
       const data = await response.text();
       const rows = data.trim().split('\n'); // Split into rows
       const headers = rows[0].split(',');  // Extract headers
