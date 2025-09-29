@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,48 +8,108 @@ import faceRecognitionIcon from "@/assets/face-recognition-icon.jpg";
 const FaceRecognition = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [lastRecognition, setLastRecognition] = useState(null);
+  const [stream, setStream] = useState(null);
+  
+  const [isRunning, setIsRunning] = useState(false);
+  const ref = useRef(null);
+  const pcref = useRef(null);
 
-  const recentScans = [
-    {
-      id: 1,
-      name: "John Smith",
-      rollNo: "CSE2021001",
-      confidence: 98.5,
-      timestamp: "2024-01-15 09:15:23",
-      status: "success"
-    },
-    {
-      id: 2,
-      name: "Emily Davis",
-      rollNo: "ECE2021002",
-      confidence: 95.2,
-      timestamp: "2024-01-15 09:12:45",
-      status: "success"
-    },
-    {
-      id: 3,
-      name: "Unknown Person",
-      rollNo: "N/A",
-      confidence: 67.8,
-      timestamp: "2024-01-15 09:08:12",
-      status: "failed"
-    },
-  ];
+  // const recentScans = [
+  //   {
+  //     id: 1,
+  //     name: "John Smith",
+  //     rollNo: "CSE2021001",
+  //     confidence: 98.5,
+  //     timestamp: "2024-01-15 09:15:23",
+  //     status: "success"
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Emily Davis",
+  //     rollNo: "ECE2021002",
+  //     confidence: 95.2,
+  //     timestamp: "2024-01-15 09:12:45",
+  //     status: "success"
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "Unknown Person",
+  //     rollNo: "N/A",
+  //     confidence: 67.8,
+  //     timestamp: "2024-01-15 09:08:12",
+  //     status: "failed"
+  //   },
+  // ];
 
   const handleStartScan = () => {
     setIsScanning(true);
     // Simulate face recognition process
-    setTimeout(() => {
-      setIsScanning(false);
-      setLastRecognition({
-        name: "Michael Brown",
-        rollNo: "IT2021003",
-        confidence: 96.7,
-        timestamp: new Date().toISOString(),
-        status: "success"
-      });
-    }, 3000);
+    // setTimeout(() => {
+    //   setIsScanning(false);
+    //   setLastRecognition({
+    //     name: "Michael Brown",
+    //     rollNo: "IT2021003",
+    //     confidence: 96.7,
+    //     timestamp: new Date().toISOString(),
+    //     status: "success"
+    //   });
+    // }, 3000);
+    videoStream();
   };
+
+  const videoStream = async () => {
+    pcref.current = new RTCPeerConnection();
+
+    //show local camera
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+
+      // Display remote video
+      pcref.current.ontrack = (event) => {
+        if (ref.current) {
+          ref.current.srcObject = event.streams[0];
+        }
+      };
+
+      mediaStream.getTracks().forEach((track) => pcref.current.addTrack(track, mediaStream));
+      setStream(mediaStream);
+
+      // create offer
+      const offer = await pcref.current.createOffer();
+      await pcref.current.setLocalDescription(offer);
+
+      // send to python backend
+      const response = await fetch('http://localhost:8081/recognition', {
+        method: 'POST',
+        body: JSON.stringify({ sdp: offer.sdp, type: offer.type }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const answer = await response.json();
+      await pcref.current.setRemoteDescription(answer);
+    } catch {
+      console.log("unable to open camera")
+    }
+  }
+
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop()); // stop local tracks
+      setStream(null);
+    }
+
+    if (pcref.current) {
+      pcref.current.close(); // close peer connection
+      pcref.current = null;
+    }
+
+    if (ref.current) {
+      ref.current.srcObject = null; // clear video element
+    }
+    setIsRunning(false);
+    setIsScanning(false);
+
+    // setCounter(0);
+  }
 
   return (
     <div className="space-y-6 fade-in">
@@ -73,8 +133,8 @@ const FaceRecognition = () => {
           <CardContent>
             <div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
               {/* Simulated Camera View */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div 
+              {/* <div className="absolute inset-0 flex items-center justify-center">
+                <div
                   className="w-64 h-48 border-2 border-dashed border-primary rounded-lg flex items-center justify-center"
                   style={{
                     backgroundImage: `url(${faceRecognitionIcon})`,
@@ -90,17 +150,18 @@ const FaceRecognition = () => {
                     </div>
                   )}
                 </div>
-              </div>
-              
+              </div> */}
+              <video ref={ref} autoPlay playsInline></video>
+
               {/* Scanning Animation */}
               {isScanning && (
                 <div className="absolute inset-0">
                   <div className="scanning-line"></div>
                 </div>
               )}
-              
+
               {/* Recognition Result Overlay */}
-              {lastRecognition && !isScanning && (
+              {/* {lastRecognition && !isScanning && (
                 <div className="absolute bottom-4 left-4 right-4">
                   <Card className="nova-glass">
                     <CardContent className="p-3">
@@ -116,11 +177,11 @@ const FaceRecognition = () => {
                     </CardContent>
                   </Card>
                 </div>
-              )}
+              )} */}
             </div>
-            
+
             {/* Controls */}
-            <div className="flex justify-center gap-3 mt-4">
+            <div className="flex flex-col md:flex-row justify-center gap-3 mt-4">
               <Button
                 onClick={handleStartScan}
                 disabled={isScanning}
@@ -139,9 +200,9 @@ const FaceRecognition = () => {
                   </>
                 )}
               </Button>
-              <Button variant="outline" size="lg">
+              <Button onClick={stopCamera} variant="outline" size="lg">
                 <Camera className="mr-2 h-5 w-5" />
-                Switch Camera
+                Stop Camera
               </Button>
             </div>
           </CardContent>
@@ -209,7 +270,7 @@ const FaceRecognition = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {recentScans.map((scan) => (
+            {/* {recentScans.map((scan) => (
               <div key={scan.id} className="flex items-center justify-between p-4 bg-muted rounded-lg">
                 <div className="flex items-center space-x-3">
                   {scan.status === 'success' ? (
@@ -223,7 +284,7 @@ const FaceRecognition = () => {
                   </div>
                 </div>
                 <div className="text-right space-y-1">
-                  <Badge 
+                  <Badge
                     variant={scan.status === 'success' ? 'default' : 'destructive'}
                     className={scan.status === 'success' ? 'bg-success text-success-foreground' : ''}
                   >
@@ -232,7 +293,7 @@ const FaceRecognition = () => {
                   <p className="text-xs text-muted-foreground">{scan.timestamp}</p>
                 </div>
               </div>
-            ))}
+            ))} */}
           </div>
         </CardContent>
       </Card>

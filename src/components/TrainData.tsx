@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,8 @@ const TrainData = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [lastRecognition, setLastRecognition] = useState(null);
   const [stream, setStream] = useState(null);
+  const [counter, setCounter] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
   const [studentInfo, setStudentInfo] = useState({ name: "", roll: 0 });
   const ref = useRef(null);
   const pcref = useRef(null);
@@ -64,6 +66,8 @@ const TrainData = () => {
       setIsScanning(false);
     }, 3000);
     videoStream();
+    setCounter(0);        // reset counter
+    setIsRunning(true);
   };
 
   const stopCamera = () => {
@@ -80,6 +84,34 @@ const TrainData = () => {
     if (ref.current) {
       ref.current.srcObject = null; // clear video element
     }
+    setIsRunning(false);
+    setCounter(0);
+  }
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    if (isRunning && counter < 50) {
+      interval = setInterval(() => {
+        setCounter(prev => prev + 1);
+      }, 1000);
+    }
+
+    // Stop automatically after 50 sec
+    if (counter >= 50) {
+      setIsRunning(false);
+    }
+
+    return () => clearInterval(interval);
+  }, [isRunning, counter]);
+
+  const traindatafn = async () => {
+    fetch("http://localhost:8081/traindata", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "traindata" })
+    });
+
   }
 
   return (
@@ -98,6 +130,11 @@ const TrainData = () => {
             <CardTitle className="flex items-center gap-2">
               <Camera className="h-5 w-5" />
               Live Camera Feed
+              {counter > 0 && (
+                <Badge className="bg-secondary text-secondary-foreground ml-2 ">
+                  {counter}
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>Position face within the frame for recognition</CardDescription>
           </CardHeader>
@@ -152,7 +189,7 @@ const TrainData = () => {
             </div>
 
             {/* Controls */}
-            <div className="flex justify-center gap-3 mt-4">
+            <div className="flex flex-col md:flex-row justify-center items-center gap-3 mt-4">
               <label htmlFor="name" className="font-medium">Name:
                 <input type="text" id="name" placeholder="Enter student name" className="p-2 ml-1 font-medium" value={studentInfo.name} name="name" onChange={inputHandler} />
               </label>
@@ -160,7 +197,7 @@ const TrainData = () => {
                 <input type="text" id="roll" placeholder="Enter student roll" className="p-2 ml-1 font-medium" value={studentInfo.roll} name="roll" onChange={inputHandler} />
               </label>
             </div>
-            <div className="flex justify-center gap-3 mt-4">
+            <div className="flex flex-col md:flex-row justify-center gap-3 mt-4">
               <Button
                 onClick={handleStartScan}
                 disabled={isScanning}
@@ -183,9 +220,9 @@ const TrainData = () => {
                 <Camera className="mr-2 h-5 w-5" />
                 Stop Camera
               </Button>
-              <Button variant="outline" size="lg">
+              <Button variant="outline" size="lg" onClick={traindatafn}>
                 <Camera className="mr-2 h-5 w-5" />
-                Switch Camera
+                Train data
               </Button>
             </div>
           </CardContent>
